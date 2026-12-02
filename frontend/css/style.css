@@ -274,25 +274,24 @@ a {
 }
 
 
+
 .product-image {
     position: relative;
     height: 420px;
     overflow: hidden;
+    background-color: #ffffff;
 }
-
 
 .product-image img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
-
     transition: transform 0.5s ease;
 }
 
-
 .product-card:hover .product-image img {
-    transform: scale(1.05);
+    transform: scale(1.02);
 }
 
 
