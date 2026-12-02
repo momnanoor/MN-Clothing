@@ -720,24 +720,24 @@ a {
 }
 
 
+
 .product-details-image {
     width: 100%;
-    height: auto;
-    overflow: visible;
+    height: 600px;
+    overflow: hidden;
 }
 
 .product-details-image img {
     width: 100%;
-    height: auto;
-    max-height: 550px;
-    object-fit: contain;
+    height: 100%;
+    object-fit: cover;
     display: block;
-    margin: 0 auto;
 }
 
 .product-details-info {
     padding: 20px 0;
 }
+
 
 
 .product-details-info .product-category {
