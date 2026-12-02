@@ -719,22 +719,26 @@ a {
     align-items: center;
 }
 
+
 .product-details-image {
     width: 100%;
-    height: 600px;
-    overflow: hidden;
+    height: auto;
+    overflow: visible;
 }
 
 .product-details-image img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
+    max-height: 550px;
+    object-fit: contain;
     display: block;
+    margin: 0 auto;
 }
 
 .product-details-info {
     padding: 20px 0;
 }
+
 
 .product-details-info .product-category {
     color: #777;
