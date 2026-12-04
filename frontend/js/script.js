@@ -1,9 +1,11 @@
-
 // ================================
 // PRODUCT DETAILS FUNCTIONALITY
 // ================================
 
 // ---------- SIZE SELECTION ----------
+
+
+ // ---------- SIZE SELECTION ----------
 
 const sizeButtons = document.querySelectorAll(".size-options button");
 
@@ -31,14 +33,19 @@ let quantity = 1;
 
 // Plus button
 if (plusButton) {
+
     plusButton.addEventListener("click", function () {
+
         quantity++;
+
         quantityDisplay.textContent = quantity;
+
     });
+
 }
 
 
-// Minus button
+ // Minus button
 if (minusButton) {
     minusButton.addEventListener("click", function () {
         if (quantity > 1) {
@@ -47,7 +54,6 @@ if (minusButton) {
         }
     });
 }
-
 
 // Add to Cart button
 const addToCartButton = document.getElementById("addToCartBtn");
@@ -136,9 +142,10 @@ if (addToCartButton) {
 }
 
 
-// ================================
-// DISPLAY CART FROM BACKEND
-// ================================
+
+ // ================================
+ // DISPLAY CART FROM BACKEND
+ // ================================
 
 const cartItemsContainer = document.getElementById("cartItems");
 const cartSubtotal = document.getElementById("cartSubtotal");
@@ -207,8 +214,7 @@ if (cartItemsContainer) {
         cartItemsContainer.innerHTML = "<p>Loading cart...</p>";
 
         try {
-            const response = await fetch("https://mn-clothing-backend.vercel.app/api/cart");
-
+          const response = await fetch("https://mn-clothing-backend.vercel.app/api/cart");
             if (!response.ok) {
                 throw new Error("Could not load cart");
             }
@@ -280,7 +286,6 @@ if (cartItemsContainer) {
     loadCart();
 }
 
-
 // ================================
 // CART COUNT
 // ================================
@@ -300,15 +305,15 @@ function updateCartCount() {
     let totalQuantity = 0;
 
     cart.forEach(function(product) {
+
         totalQuantity += Number(product.quantity);
+
     });
 
     cartCountElement.textContent = totalQuantity;
 }
 
 updateCartCount();
-
-
 // ================================
 // DYNAMIC PRODUCT DETAILS
 // ================================
@@ -347,11 +352,14 @@ const products = {
 
 
 // Get product number from URL
+
 const params = new URLSearchParams(window.location.search);
+
 const productId = params.get("product");
 
 
 // Change product details
+
 if (productId && products[productId]) {
 
     const selectedProduct = products[productId];
@@ -361,26 +369,29 @@ if (productId && products[productId]) {
     const price = document.getElementById("productPrice");
     const category = document.getElementById("productCategory");
 
+
     if (image) {
         image.src = selectedProduct.image;
         image.alt = selectedProduct.name;
     }
 
+
     if (name) {
         name.textContent = selectedProduct.name;
     }
+
 
     if (price) {
         price.textContent =
             "Rs. " + selectedProduct.price.toLocaleString();
     }
 
+
     if (category) {
         category.textContent = selectedProduct.category;
     }
 
 }
-
 
 // ================================
 // CATEGORY FILTERING
@@ -411,22 +422,27 @@ categoryCards.forEach(function(card) {
                 (productCategory === "Women" ||
                  productCategory === "Traditional Wear")
             ) {
+
                 productCard.style.display = "";
 
             } else if (
                 categoryName === "Men" &&
                 productCategory === "Men"
             ) {
+
                 productCard.style.display = "";
 
             } else if (
                 categoryName === "New Arrivals" &&
                 productCategory === "Collection"
             ) {
+
                 productCard.style.display = "";
 
             } else {
+
                 productCard.style.display = "none";
+
             }
 
         });
@@ -434,8 +450,6 @@ categoryCards.forEach(function(card) {
     });
 
 });
-
-
 // ---------- NAVBAR MEN ----------
 
 const navMen = document.getElementById("navMen");
@@ -458,9 +472,13 @@ if (navMen) {
                     .trim();
 
             if (productCategory === "Men") {
+
                 productCard.style.display = "";
+
             } else {
+
                 productCard.style.display = "none";
+
             }
 
         });
@@ -474,8 +492,6 @@ if (navMen) {
     });
 
 }
-
-
 // ---------- NAVBAR NEW ARRIVALS ----------
 
 const navNewArrivals =
@@ -499,9 +515,13 @@ if (navNewArrivals) {
                     .trim();
 
             if (productCategory === "Collection") {
+
                 productCard.style.display = "";
+
             } else {
+
                 productCard.style.display = "none";
+
             }
 
         });
@@ -515,8 +535,6 @@ if (navNewArrivals) {
     });
 
 }
-
-
 // ---------- NAVBAR WOMEN ----------
 
 const navWomen =
@@ -543,9 +561,13 @@ if (navWomen) {
                 productCategory === "Women" ||
                 productCategory === "Traditional Wear"
             ) {
+
                 productCard.style.display = "";
+
             } else {
+
                 productCard.style.display = "none";
+
             }
 
         });
@@ -559,8 +581,6 @@ if (navWomen) {
     });
 
 }
-
-
 // ================================
 // CHECKOUT BUTTON
 // ================================
@@ -578,7 +598,9 @@ if (checkoutButton) {
             ) || [];
 
         if (cart.length === 0) {
+
             alert("Your cart is empty.");
+
             return;
         }
 
@@ -588,13 +610,15 @@ if (checkoutButton) {
 
 }
 
-
 /* ================================
    CHECKOUT SUMMARY
 ================================ */
 
 const checkoutItems = document.getElementById("checkoutItems");
 const checkoutTotal = document.getElementById("checkoutTotal");
+const checkoutSubtotal = document.getElementById("checkoutSubtotal");
+const checkoutDiscount = document.getElementById("checkoutDiscount");
+let checkoutSubtotalAmount = 0;
 
 async function loadCheckoutSummary() {
     if (!checkoutItems || !checkoutTotal) return;
@@ -637,8 +661,10 @@ async function loadCheckoutSummary() {
             itemDiv.appendChild(itemPrice);
             checkoutItems.appendChild(itemDiv);
         });
-
-        checkoutTotal.textContent = "Rs. " + total.toLocaleString();
+       checkoutSubtotalAmount = total;
+       checkoutSubtotal.textContent = "Rs. " + total.toLocaleString();
+       checkoutDiscount.textContent = "Rs. 0";
+       checkoutTotal.textContent = "Rs. " + total.toLocaleString();
 
     } catch (error) {
         console.error("Checkout summary error:", error);
@@ -649,6 +675,51 @@ async function loadCheckoutSummary() {
 
 loadCheckoutSummary();
 
+
+// Check first order discount when customer enters email
+const checkoutEmail = document.getElementById("email");
+
+if (checkoutEmail) {
+    checkoutEmail.addEventListener("blur", async function() {
+        const email = checkoutEmail.value.trim();
+
+        if (!email) return;
+
+        try {
+           const response = await fetch("https://mn-clothing-backend.vercel.app/api/discount-preview", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ email: email })
+            });
+
+            const result = await response.json();
+
+          
+if (response.ok && result.eligible) {
+    const discount = Math.round(checkoutSubtotalAmount * 10 / 100);
+    const finalTotal = checkoutSubtotalAmount - discount;
+
+    checkoutDiscount.textContent =
+        "Rs. " + discount.toLocaleString();
+
+    checkoutTotal.textContent =
+        "Rs. " + finalTotal.toLocaleString();
+
+} else {
+    checkoutDiscount.textContent = "Rs. 0";
+
+    checkoutTotal.textContent =
+        "Rs. " + checkoutSubtotalAmount.toLocaleString();
+}
+
+
+        } catch (error) {
+            console.error("Discount preview error:", error);
+        }
+    });
+}
 
 /* ================================
    PLACE ORDER
@@ -788,10 +859,10 @@ wishlistButtons.forEach(function(button, index) {
 
         const price = Number(priceText);
 
-        const image =
-            productCard
-                .querySelector(".product-image img")
-                .src;
+       const image =
+    productCard
+        .querySelector(".product-image img")
+        .src;
 
         let wishlist =
             JSON.parse(
@@ -800,17 +871,22 @@ wishlistButtons.forEach(function(button, index) {
 
         const existingProduct =
             wishlist.find(function(item) {
+
                 return item.name === name;
+
             });
 
         if (existingProduct) {
 
             wishlist =
                 wishlist.filter(function(item) {
+
                     return item.name !== name;
+
                 });
 
             button.textContent = "♡";
+
             alert("Removed from wishlist.");
 
         } else {
@@ -822,6 +898,7 @@ wishlistButtons.forEach(function(button, index) {
             });
 
             button.textContent = "♥";
+
             alert("Added to wishlist!");
 
         }
@@ -834,8 +911,6 @@ wishlistButtons.forEach(function(button, index) {
     });
 
 });
-
-
 // ================================
 // DISPLAY WISHLIST
 // ================================
@@ -867,15 +942,20 @@ if (wishlistItems) {
         wishlist.forEach(function(product) {
 
             wishlistItems.innerHTML += `
+
                 <div class="product-card">
+
                     <div class="product-image">
+
                         <img
                             src="${product.image}"
                             alt="${product.name}"
                         >
+
                     </div>
 
                     <div class="product-info">
+
                         <h3>
                             ${product.name}
                         </h3>
@@ -883,8 +963,11 @@ if (wishlistItems) {
                         <p class="product-price">
                             Rs. ${product.price.toLocaleString()}
                         </p>
+
                     </div>
+
                 </div>
+
             `;
 
         });
@@ -892,8 +975,6 @@ if (wishlistItems) {
     }
 
 }
-
-
 // ================================
 // SEARCH FUNCTIONALITY
 // ================================
@@ -929,12 +1010,16 @@ if (searchButton) {
 
 
         // CLOSE SEARCH
+
         closeButton.addEventListener("click", function () {
+
             searchBox.remove();
+
         });
 
 
         // SEARCH
+
         input.addEventListener("input", function () {
 
             const searchText =
@@ -944,6 +1029,7 @@ if (searchButton) {
                 document.querySelectorAll(
                     "#women-products .product-card"
                 );
+
 
             productCards.forEach(function (card) {
 
@@ -957,13 +1043,18 @@ if (searchButton) {
                         .textContent
                         .toLowerCase();
 
+
                 if (
                     name.includes(searchText) ||
                     category.includes(searchText)
                 ) {
+
                     card.style.display = "";
+
                 } else {
+
                     card.style.display = "none";
+
                 }
 
             });
@@ -972,6 +1063,7 @@ if (searchButton) {
 
 
         // ENTER KEY
+
         input.addEventListener("keydown", function (event) {
 
             if (event.key === "Enter") {
@@ -993,8 +1085,6 @@ if (searchButton) {
     });
 
 }
-
-
 // TEST BACKEND CONNECTION
 
 fetch("https://mn-clothing-backend.vercel.app/api/products")
@@ -1005,9 +1095,7 @@ fetch("https://mn-clothing-backend.vercel.app/api/products")
     .catch(error => {
         console.error("Backend connection error:", error);
     });
-
-
-// LOAD PRODUCTS FROM BACKEND
+    // LOAD PRODUCTS FROM BACKEND
 
 fetch("https://mn-clothing-backend.vercel.app/api/products")
     .then(response => response.json())
@@ -1048,9 +1136,7 @@ fetch("https://mn-clothing-backend.vercel.app/api/products")
     .catch(error => {
         console.error("Could not load products from backend:", error);
     });
-
-
-// NEWSLETTER SUBSCRIPTION
+    // NEWSLETTER SUBSCRIPTION
 
 const newsletterForm = document.getElementById("newsletterForm");
 

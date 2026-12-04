@@ -295,6 +295,7 @@ a {
 }
 
 
+
 /* Wishlist */
 
 .wishlist-btn {
@@ -379,7 +380,6 @@ a {
     height: 420px;
     overflow: hidden;
 }
-
 
 .product-image img {
     width: 100%;
@@ -719,9 +719,6 @@ a {
     align-items: center;
 }
 
-
-
-
 .product-details-image {
     width: 100%;
     height: auto;
@@ -736,13 +733,9 @@ a {
     display: block;
     margin: 0 auto;
 }
-
 .product-details-info {
     padding: 20px 0;
 }
-
-
-
 
 .product-details-info .product-category {
     color: #777;

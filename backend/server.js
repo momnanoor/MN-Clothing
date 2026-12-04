@@ -1,10 +1,12 @@
-
+require("dotenv").config();
+require("dns").setServers(["8.8.8.8"]);
 const express = require("express");
 const cors = require("cors");
 const { MongoClient } = require("mongodb");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+
 app.use(cors());
 app.use(express.json());
 
@@ -22,6 +24,7 @@ async function startServer() {
         const cartCollection = db.collection("cart");
         const ordersCollection = db.collection("orders");
         const newsletterCollection = db.collection("newsletter");
+        const contactCollection = db.collection("contacts");
         app.get("/", (req, res) => {
             res.send("MN Clothing Backend is Running!");
         });
@@ -120,16 +123,47 @@ async function startServer() {
                     });
                 }
 
-                // Calculate order total
-                const total = cartItems.reduce((sum, item) => {
+                
+                // Calculate subtotal
+                const subtotal = cartItems.reduce((sum, item) => {
                     return sum +
                         (Number(item.price) * Number(item.quantity));
                 }, 0);
 
+                // Check first order discount eligibility
+                const normalizedEmail = (email || "").trim().toLowerCase();
+
+                const subscribed = normalizedEmail
+                    ? await newsletterCollection.findOne({
+                        email: normalizedEmail
+                    })
+                    : null;
+
+                const previousOrder = normalizedEmail
+                    ? await ordersCollection.findOne({
+                        $expr: {
+                            $eq: [
+                                { $toLower: { $ifNull: ["$email", ""] } },
+                                normalizedEmail
+                            ]
+                        }
+                    })
+                    : null;
+
+                const eligible = Boolean(subscribed && !previousOrder);
+
+                // Calculate 10% discount
+                const discountPercent = eligible ? 10 : 0;
+                const discountAmount = Math.round(
+                    subtotal * discountPercent / 100
+                );
+
+                const total = subtotal - discountAmount;
+
                 // Create order
                 const order = {
                     customerName: customerName.trim(),
-                    email: (email || "").trim(),
+                    email: normalizedEmail,
                     phone: phone.trim(),
                     address: address.trim(),
                     paymentMethod: paymentMethod || "cod",
@@ -143,6 +177,9 @@ async function startServer() {
                         quantity: item.quantity
                     })),
 
+                    subtotal: subtotal,
+                    discountPercent: discountPercent,
+                    discountAmount: discountAmount,
                     total: total,
                     status: "Pending",
                     createdAt: new Date()
@@ -154,11 +191,16 @@ async function startServer() {
                 // Clear cart after successful order
                 await cartCollection.deleteMany({});
 
-                res.status(201).json({
-                    message: "Order placed successfully!",
-                    orderId: result.insertedId,
-                    total: total
-                });
+              
+               res.status(201).json({
+               message: "Order placed successfully!",
+               orderId: result.insertedId,
+               subtotal: subtotal,
+               discountPercent: discountPercent,
+               discountAmount: discountAmount,
+               total: total
+});
+
 
             } catch (error) {
                 console.error("Place order error:", error);
@@ -236,6 +278,44 @@ async function startServer() {
                 });
             }
         });
+        // Contact Form
+app.post("/api/contact", async (req, res) => {
+    try {
+        const name = (req.body.name || "").trim();
+        const email = (req.body.email || "").trim().toLowerCase();
+        const message = (req.body.message || "").trim();
+
+        if (!name || !email || !message) {
+            return res.status(400).json({
+                message: "Please fill all fields"
+            });
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({
+                message: "Please enter a valid email"
+            });
+        }
+
+        await contactCollection.insertOne({
+            name: name,
+            email: email,
+            message: message,
+            createdAt: new Date()
+        });
+
+        res.status(201).json({
+            message: "Thank you! Your message has been received."
+        });
+
+    } catch (error) {
+        console.error("Contact form error:", error);
+
+        res.status(500).json({
+            message: "Could not send message. Please try again."
+        });
+    }
+});
 // Newsletter Subscription
 app.post("/api/newsletter", async (req, res) => {
     try {
@@ -278,43 +358,49 @@ app.post("/api/newsletter", async (req, res) => {
     }
 });
 
-
-           } catch (error) {
-        console.error("MongoDB connection failed:", error);
-        throw error;
-    }
-}
-
-let serverReady;
-
-const handler = async (req, res) => {
+// Check first order discount eligibility
+app.post("/api/discount-preview", async (req, res) => {
     try {
-        if (!serverReady) {
-            serverReady = startServer();
+        const email = (req.body.email || "").trim().toLowerCase();
+
+        if (!email) {
+            return res.status(400).json({
+                message: "Email is required"
+            });
         }
 
-        await serverReady;
-        return app(req, res);
+        const subscribed = await newsletterCollection.findOne({
+            email: email
+        });
+
+        const previousOrder = await ordersCollection.findOne({
+            email: email
+        });
+
+        const eligible = Boolean(subscribed && !previousOrder);
+
+        res.json({
+            eligible: eligible,
+            discountPercent: eligible ? 10 : 0
+        });
 
     } catch (error) {
-        console.error("Server initialization failed:", error);
+        console.error("Discount check error:", error);
 
-        return res.status(500).json({
-            message: "Server initialization failed"
+        res.status(500).json({
+            message: "Could not check discount eligibility"
         });
     }
-};
+});
 
-if (require.main === module) {
-    startServer()
-        .then(() => {
-            app.listen(PORT, () => {
-                console.log(`Server running on http://localhost:${PORT}`);
-            });
-        })
-        .catch((error) => {
-            console.error("Server startup failed:", error);
+
+        app.listen(PORT, () => {
+            console.log(`Server running on http://localhost:${PORT}`);
         });
+
+    } catch (error) {
+        console.error("MongoDB connection failed:", error);
+    }
 }
 
-module.exports = handler;
+startServer();

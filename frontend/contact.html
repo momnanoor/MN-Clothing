@@ -30,15 +30,14 @@
 
         <form id="contactForm">
 
-            <input type="text" placeholder="Your Name" required
-                style="width:100%; padding:12px; margin:10px 0;">
+            <input type="text" id="contactName" placeholder="Your Name" required
+            style="width:100%; padding:12px; margin:10px 0;">
 
-            <input type="email" placeholder="Your Email" required
-                style="width:100%; padding:12px; margin:10px 0;">
+          <input type="email" id="contactEmail" placeholder="Your Email" required
+          style="width:100%; padding:12px; margin:10px 0;">
 
-            <textarea placeholder="Your Message" required
-                style="width:100%; padding:12px; margin:10px 0; height:120px;"></textarea>
-
+          <textarea id="contactText" placeholder="Your Message" required
+           style="width:100%; padding:12px; margin:10px 0; height:120px;"></textarea>
             <button type="submit">SEND MESSAGE</button>
 
         </form>
@@ -48,15 +47,37 @@
     </section>
 
     <script>
-        document.getElementById("contactForm").addEventListener("submit", function(e) {
-            e.preventDefault();
+       document.getElementById("contactForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
 
-            document.getElementById("contactMessage").textContent =
-                "Thank you! Your message has been received.";
+    const name = document.getElementById("contactName").value;
+    const email = document.getElementById("contactEmail").value;
+    const message = document.getElementById("contactText").value;
 
-            this.reset();
+    const messageBox = document.getElementById("contactMessage");
+
+    try {
+        const response = await fetch("http://localhost:5000/api/contact", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ name, email, message })
         });
-    </script>
+
+        const result = await response.json();
+
+        messageBox.textContent = result.message;
+
+        if (response.ok) {
+            this.reset();
+        }
+
+    } catch (error) {
+        messageBox.textContent = "Could not send message. Please try again.";
+    }
+});
+</script>
 
 </body>
 </html>
